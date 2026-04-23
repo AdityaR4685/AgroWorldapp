@@ -7,16 +7,11 @@ import android.os.Handler;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.project.agroworldapp.BuildConfig;
 import com.project.agroworldapp.R;
 import com.project.agroworldapp.db.PreferenceHelper;
 import com.project.agroworldapp.utils.Constants;
 
 public class SplashScreen extends AppCompatActivity {
-    FirebaseAuth mAuth;
-    FirebaseUser user;
     PreferenceHelper preferenceHelper;
 
     @Override
@@ -31,27 +26,16 @@ public class SplashScreen extends AppCompatActivity {
         }
         setContentView(R.layout.activity_main);
 
-        mAuth = FirebaseAuth.getInstance();
-        user = mAuth.getCurrentUser();
         ActionBar actionBar = getSupportActionBar();
-        actionBar.hide();
-
-        /**
-        identifyUser()- It will identify user type & It will navigate user to the appropriate screen.
-                        -> Manufacturer user
-                        -> Transport user
-                        -> Farmer
-        */
+        if (actionBar != null) {
+            actionBar.hide();
+        }
 
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (user != null) {
-                    Constants.identifyUser(user, SplashScreen.this);
-                } else {
-                    Intent splashIntent = new Intent(SplashScreen.this, SignInActivity.class);
-                    startActivity(splashIntent);
-                }
+                Intent intent = new Intent(SplashScreen.this, DashboardActivity.class);
+                startActivity(intent);
                 finish();
             }
         }, 2000);

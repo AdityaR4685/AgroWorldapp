@@ -21,12 +21,12 @@ args = "Build APK"
 name = "Build APK"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "JAVA_HOME=/nix/store/bk2hgshkd3a9v4hrs9gjmxfkzvflgydx-openjdk-17.0.15+6 ANDROID_HOME=$HOME/android-sdk PATH=/nix/store/bk2hgshkd3a9v4hrs9gjmxfkzvflgydx-openjdk-17.0.15+6/bin:$HOME/android-sdk/cmdline-tools/latest/bin:$HOME/android-sdk/platform-tools:$PATH ./gradlew assembleDebug --no-daemon --console=plain"
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "JAVA_HOME=/nix/store/bk2hgshkd3a9v4hrs9gjmxfkzvflgydx-openjdk-17.0.15+6 ANDROID_HOME=/home/runner/workspace/.android-sdk PATH=/nix/store/bk2hgshkd3a9v4hrs9gjmxfkzvflgydx-openjdk-17.0.15+6/bin:/home/runner/workspace/.android-sdk/cmdline-tools/latest/bin:/home/runner/workspace/.android-sdk/platform-tools:$PATH ./gradlew assembleDebug --no-daemon --console=plain"
 
 [deployment]
 deploymentTarget = "cloudrun"
