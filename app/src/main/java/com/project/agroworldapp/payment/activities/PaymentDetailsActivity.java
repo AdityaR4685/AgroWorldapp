@@ -54,7 +54,9 @@ public class PaymentDetailsActivity extends AppCompatActivity implements Payment
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
         ActionBar actionBar = getSupportActionBar();
-        actionBar.hide();
+        if (actionBar != null) {
+            actionBar.hide();
+        }
         initializeAgroWorldViewModel();
         Checkout.preload(getApplicationContext());
         Intent intent = getIntent();

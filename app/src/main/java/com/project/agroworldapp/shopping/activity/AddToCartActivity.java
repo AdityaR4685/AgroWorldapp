@@ -77,7 +77,10 @@ public class AddToCartActivity extends AppCompatActivity implements ItemCartActi
         Log.d("customProgressCycle", "AddToCartActivity- onCreate");
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
         progressBar = new CustomMultiColorProgressBar(this, getString(R.string.loader_message));
-        actionBar.hide();
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.hide();
+        }
         setRecyclerView();
         if (Permissions.checkConnection(this)) {
             getProductListFromFirebase();

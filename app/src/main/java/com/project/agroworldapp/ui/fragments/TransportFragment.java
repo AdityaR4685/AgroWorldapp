@@ -54,8 +54,13 @@ public class TransportFragment extends Fragment implements OnVehicleCallClick {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        ActionBar actionBar = ((AppCompatActivity) getActivity()).getSupportActionBar();
-        actionBar.hide();
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            ActionBar actionBar = activity.getSupportActionBar();
+            if (actionBar != null) {
+                actionBar.hide();
+            }
+        }
         initializeAgroWorldViewModel();
         if (Permissions.checkConnection(getContext())) {
             getVehicleListFromFirebase();

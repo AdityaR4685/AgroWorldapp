@@ -50,8 +50,9 @@ public class ManufactureDataActivity extends AppCompatActivity implements Manufa
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
         ActionBar actionBar = getSupportActionBar();
-        assert actionBar != null;
-        actionBar.hide();
+        if (actionBar != null) {
+            actionBar.hide();
+        }
         Intent intent = getIntent();
         isLocalizedData = intent.getBooleanExtra("localizedData", false);
         initializeAgroWorldViewModel();

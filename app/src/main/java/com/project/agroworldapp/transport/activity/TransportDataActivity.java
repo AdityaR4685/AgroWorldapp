@@ -37,7 +37,9 @@ public class TransportDataActivity extends AppCompatActivity implements AdminLis
         super.onCreate(savedInstanceState);
         binding = DataBindingUtil.setContentView(this, R.layout.activity_transport_data);
         ActionBar actionBar = getSupportActionBar();
-        actionBar.hide();
+        if (actionBar != null) {
+            actionBar.hide();
+        }
         initializeAgroWorldViewModel();
         if (Permissions.checkConnection(this)) {
             getVehicleListFromFirebase();
