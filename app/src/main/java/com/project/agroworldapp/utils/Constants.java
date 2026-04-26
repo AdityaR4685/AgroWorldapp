@@ -16,13 +16,9 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 
 import com.bumptech.glide.Glide;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.project.agroworldapp.BuildConfig;
 import com.project.agroworldapp.R;
 import com.project.agroworldapp.db.PreferenceHelper;
 import com.project.agroworldapp.ui.activity.DashboardActivity;
-import com.project.agroworldapp.ui.activity.UserProfileActivity;
 
 import java.util.Locale;
 
@@ -39,30 +35,11 @@ public class Constants {
     public static final String PRIVACY_POLICY = "https://www.freeprivacypolicy.com/live/7de1b1a3-b257-4e98-b2ab-ed989935719b";
     public static final String ENGLISH_NEWS_WEB_URL = "https://krishijagran.com/news";
     public static final String HINDI_NEWS_WEB_URL = "https://hindi.krishijagran.com/news";
-    public static final String APP_ICON_LINK = "https://firebasestorage.googleapis.com/v0/b/agro-world-55872.appspot.com/o/ic_launcher-playstore.png?alt=media&token=6f72edc5-6dc3-40b7-ac65-cdf1bada9532";
+    public static final String APP_ICON_LINK = "https://raw.githubusercontent.com/AshishGavadeDev/AgroWorld/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png";
+    public static final String SUPPORT_CONTACT = "+918087477015";
 
     public static void printLog(String message) {
         Log.d("AgroWorldUser", message);
-    }
-
-    public static void identifyUser(FirebaseUser user, Context context) {
-        if (user.getEmail() != null) {
-            if (user.getEmail().equals("devdeveloper66@gmail.com") || user.getEmail().equals("theashishgavade@gmail.com") || user.getEmail().equals("skhedekar431@gmail.com")) {
-                //Manufacture user
-                Intent manufacturerIntent = new Intent(context, UserProfileActivity.class);
-                manufacturerIntent.putExtra("manufacturerUser", "manufacturer");
-                context.startActivity(manufacturerIntent);
-            } else if (user.getEmail().equals("nap.napster08@gmail.com") || user.getEmail().equals("devenpadhye.dp@gmail.com") || user.getEmail().equals("ashugavade57@gmail.com") || user.getEmail().equals("rohitg2801@gmail.com")) {
-                //transport user
-                Intent transportIntent = new Intent(context, UserProfileActivity.class);
-                transportIntent.putExtra("transportUser", "transport");
-                context.startActivity(transportIntent);
-            } else {
-                //Farmer
-                Intent intent = new Intent(context, DashboardActivity.class);
-                context.startActivity(intent);
-            }
-        }
     }
 
     public static void setAppLocale(Context context, String language) {
@@ -79,6 +56,7 @@ public class Constants {
     }
 
     public static void showToast(Context context, String msg) {
+        if (context == null) return;
         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
     }
 
@@ -90,7 +68,8 @@ public class Constants {
         return contact.length() == 10;
     }
 
-    public static void logoutAlertMessage(Activity context, FirebaseAuth auth) {
+    public static void logoutAlertMessage(Activity context) {
+        if (context == null) return;
         new AlertDialog.Builder(context)
                 .setTitle(context.getString(R.string.logout))
                 .setIcon(R.drawable.app_icon4)
@@ -98,6 +77,7 @@ public class Constants {
                 .setCancelable(true)
                 .setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
                 .setPositiveButton(android.R.string.yes, (arg0, arg1) -> {
+                    LocalCartStorage.clear(context);
                     Intent intent = new Intent(context, DashboardActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(intent);
@@ -107,6 +87,7 @@ public class Constants {
 
     @SuppressWarnings("HardwareIds")
     public static String getGuestEmail(Context context) {
+        if (context == null) return "guest@local";
         String id = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
         if (id == null || id.isEmpty()) {
             id = "guest";
@@ -114,32 +95,23 @@ public class Constants {
         return "guest" + id + "@local";
     }
 
-    public static String safeUserEmail(Context context, FirebaseUser user) {
-        if (user != null && user.getEmail() != null && !user.getEmail().isEmpty()) {
-            return user.getEmail();
-        }
+    public static String safeUserEmail(Context context) {
         return getGuestEmail(context);
     }
 
-    public static String safeUserPhone(FirebaseUser user) {
-        if (user != null && user.getPhoneNumber() != null) {
-            return user.getPhoneNumber();
-        }
+    public static String safeUserPhone() {
         return "";
     }
 
     public static String plainStringEmail(String email) {
-        String userName = email.replaceAll("\\.", "");
-        userName.replaceAll("@", "");
-        userName.replaceAll("#", "");
-        userName.replaceAll("$", "");
-        return userName;
+        if (email == null) return "guest";
+        return email.replaceAll("[.@#$]", "");
     }
 
     public static void adminEmailContact(Context context) {
         Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
         emailIntent.setData(Uri.parse("mailto:"));
-        emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{"agroworldapp@gmail.com", "theashishgavade@gmail.com"});
+        emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{"agroworldapp@gmail.com"});
         emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Enter your subject here..");
         context.startActivity(Intent.createChooser(emailIntent, "Email via..."));
     }

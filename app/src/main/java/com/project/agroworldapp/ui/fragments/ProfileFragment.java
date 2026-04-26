@@ -23,8 +23,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.project.agroworldapp.BuildConfig;
 import com.project.agroworldapp.R;
 import com.project.agroworldapp.chatbot.ChatBotActivity;
@@ -48,8 +46,6 @@ public class ProfileFragment extends Fragment implements OnItemClickListener {
     PreferenceHelper preferenceHelper;
     FarmerViewModel viewModel;
     FarmerAdapter farmerAdapter;
-    FirebaseAuth auth;
-    FirebaseUser user;
     int maxIDCount;
     private FragmentProfileBinding dataBinding;
 
@@ -74,11 +70,9 @@ public class ProfileFragment extends Fragment implements OnItemClickListener {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        auth = FirebaseAuth.getInstance();
-        user = auth.getCurrentUser();
         preferenceHelper = PreferenceHelper.getInstance(getContext());
         viewModel = ViewModelProviders.of(requireActivity()).get(FarmerViewModel.class);
-        updateUI(user);
+        updateUI();
         setUpRecyclerView();
         viewModel.getRoutineList().observe(getViewLifecycleOwner(), farmerModels -> updateTaskUI(farmerModels));
 
@@ -147,7 +141,7 @@ public class ProfileFragment extends Fragment implements OnItemClickListener {
         });
 
         dataBinding.ivLogout.setOnClickListener(v -> {
-            Constants.logoutAlertMessage(getActivity(), auth);
+            Constants.logoutAlertMessage(getActivity());
         });
 
         dataBinding.ivQuickHelp.setOnClickListener(v -> {
@@ -181,23 +175,11 @@ public class ProfileFragment extends Fragment implements OnItemClickListener {
         dataBinding.userProfilePostsRecycler.setAdapter(farmerAdapter);
     }
 
-    private void updateUI(FirebaseUser user) {
+    private void updateUI() {
         dataBinding.uploadProgressBarProfile.setVisibility(View.GONE);
-        if (user != null) {
-            String name = user.getDisplayName();
-            String email = user.getEmail();
-            dataBinding.tvProfileUserName.setText(name != null ? name : getString(R.string.app_name));
-            dataBinding.tvProfileUserEmail.setText(email != null ? email : "");
-            if (user.getPhotoUrl() != null) {
-                Constants.bindImage(dataBinding.userImageUserFrag, String.valueOf(user.getPhotoUrl()), dataBinding.userImageUserFrag);
-            } else {
-                dataBinding.userImageUserFrag.setImageResource(R.drawable.app_icon4);
-            }
-        } else {
-            dataBinding.tvProfileUserName.setText(getString(R.string.app_name));
-            dataBinding.tvProfileUserEmail.setText("");
-            dataBinding.userImageUserFrag.setImageResource(R.drawable.app_icon4);
-        }
+        dataBinding.tvProfileUserName.setText(getString(R.string.app_name));
+        dataBinding.tvProfileUserEmail.setText("");
+        dataBinding.userImageUserFrag.setImageResource(R.drawable.app_icon4);
     }
 
     @Override

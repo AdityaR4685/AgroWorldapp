@@ -51,14 +51,6 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".manufacture.activity.ManufactureDataActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".transport.activity.TransportDataActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
             android:name=".articles.activity.ArticleDetailsActivity"
             android:exported="false"
             android:launchMode="singleTask"
@@ -95,30 +87,6 @@
                 android:value="" />
         </activity>
         <activity
-            android:name=".manufacture.activity.ManufactureActivity"
-            android:exported="false"
-            android:screenOrientation="portrait">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
-        <activity
-            android:name=".transport.activity.TransportActivity"
-            android:exported="false"
-            android:screenOrientation="portrait">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
-        <activity
-            android:name=".ui.activity.UserProfileActivity"
-            android:exported="false"
-            android:screenOrientation="portrait">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
-        <activity
             android:name=".weather.activity.WeatherActivity"
             android:exported="false"
             android:screenOrientation="portrait">
@@ -127,23 +95,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name=".ui.activity.SignUpActivity"
-            android:exported="false"
-            android:screenOrientation="portrait">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
-        <activity
             android:name=".ui.activity.DashboardActivity"
-            android:exported="false"
-            android:screenOrientation="portrait">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
-        <activity
-            android:name=".ui.activity.SignInActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data

@@ -11,27 +11,21 @@ import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.project.agroworldapp.R;
 import com.project.agroworldapp.databinding.ActivityPaymentHistoryBinding;
 import com.project.agroworldapp.payment.adapter.HistoryAdapter;
 import com.project.agroworldapp.payment.model.PaymentModel;
 import com.project.agroworldapp.ui.repository.AgroWorldRepositoryImpl;
 import com.project.agroworldapp.utils.Constants;
-import com.project.agroworldapp.utils.Permissions;
 import com.project.agroworldapp.viewmodel.AgroViewModel;
 import com.project.agroworldapp.viewmodel.AgroWorldViewModelFactory;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 public class PaymentHistoryActivity extends AppCompatActivity {
 
     private final ArrayList<PaymentModel> paymentModelArrayList = new ArrayList<>();
     ActivityPaymentHistoryBinding binding;
-    FirebaseAuth auth;
-    FirebaseUser user;
     private AgroViewModel agroViewModel;
 
     @Override
@@ -39,26 +33,19 @@ public class PaymentHistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = DataBindingUtil.setContentView(this, R.layout.activity_payment_history);
         ActionBar actionBar = getSupportActionBar();
-        actionBar.setTitle("Transaction History");
-        actionBar.setDisplayHomeAsUpEnabled(true);
-        auth = FirebaseAuth.getInstance();
-        user = auth.getCurrentUser();
-        initializeAgroWorldViewModel();
-        if (Permissions.checkConnection(this)) {
-            binding.tvNoDataFoundErr.setVisibility(View.GONE);
-            getTransactionHistoryList(Constants.plainStringEmail(Constants.safeUserEmail(this, user)));
-        } else {
-            binding.recyclerView.setVisibility(View.GONE);
-            binding.shimmer.setVisibility(View.GONE);
-            binding.tvNoDataFoundErr.setVisibility(View.VISIBLE);
-            binding.tvNoDataFoundErr.setText(getString(R.string.check_internet_connection));
+        if (actionBar != null) {
+            actionBar.setTitle("Transaction History");
+            actionBar.setDisplayHomeAsUpEnabled(true);
         }
+        initializeAgroWorldViewModel();
+        binding.tvNoDataFoundErr.setVisibility(View.GONE);
+        getTransactionHistoryList();
     }
 
-    private void getTransactionHistoryList(String email) {
+    private void getTransactionHistoryList() {
         binding.shimmer.setVisibility(View.VISIBLE);
         binding.shimmer.startShimmer();
-        agroViewModel.getTransactionList(email);
+        agroViewModel.getTransactionList(Constants.plainStringEmail(Constants.safeUserEmail(this)));
         agroViewModel.observePaymentHistoryLiveData.observe(this, paymentModelList -> {
             switch (paymentModelList.status) {
                 case ERROR:
@@ -71,7 +58,7 @@ public class PaymentHistoryActivity extends AppCompatActivity {
                 case LOADING:
                     break;
                 case SUCCESS:
-                    if (paymentModelList.data != null) {
+                    if (paymentModelList.data != null && !paymentModelList.data.isEmpty()) {
                         paymentModelArrayList.clear();
                         paymentModelArrayList.addAll(paymentModelList.data);
                         binding.shimmer.stopShimmer();
