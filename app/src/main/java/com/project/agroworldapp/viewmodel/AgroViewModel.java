@@ -25,6 +25,7 @@ import com.project.agroworldapp.shopping.model.ProductModel;
 import com.project.agroworldapp.transport.model.VehicleModel;
 import com.project.agroworldapp.ui.repository.AgroWorldRepositoryImpl;
 import com.project.agroworldapp.utils.Constants;
+import com.project.agroworldapp.utils.LocalAssetLoader;
 import com.project.agroworldapp.utils.Resource;
 import com.project.agroworldapp.weather.model.weather_data.WeatherResponse;
 import com.project.agroworldapp.weather.model.weatherlist.WeatherDatesResponse;
@@ -291,29 +292,14 @@ public class AgroViewModel extends ViewModel {
     public LiveData<Resource<List<ProductModel>>> observeProductLivedata = productMutableLivedata;
 
     public void getProductModelLivedata() {
-        databaseReference = FirebaseDatabase.getInstance().getReference("product");
-        databaseReference.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                ArrayList<ProductModel> productModelArrayList = new ArrayList<>();
-                if (snapshot.exists()) {
-                    for (DataSnapshot product : snapshot.getChildren()) {
-                        ProductModel productItem = product.getValue(ProductModel.class);
-                        if (productItem != null) {
-                            productModelArrayList.add(productItem);
-                        }
-                    }
-                    productMutableLivedata.setValue(Resource.success(productModelArrayList));
-                } else {
-                    productMutableLivedata.setValue(Resource.success(null));
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                productMutableLivedata.postValue(Resource.error(error.getMessage(), null));
-            }
-        });
+        List<ProductModel> products = LocalAssetLoader.loadList(
+                context, "sample_products.json",
+                LocalAssetLoader.listTypeOf(ProductModel.class));
+        if (products.isEmpty()) {
+            productMutableLivedata.setValue(Resource.success(null));
+        } else {
+            productMutableLivedata.setValue(Resource.success(products));
+        }
     }
     /**
      * For getting the localized product model data from firebase.
@@ -323,29 +309,14 @@ public class AgroViewModel extends ViewModel {
     public LiveData<Resource<List<ProductModel>>> observeLocalizedProductLivedata = localizedProductMutableLivedata;
 
     public void getLocalizedProductDataList() {
-        databaseReference = FirebaseDatabase.getInstance().getReference("Localized_product");
-        databaseReference.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                ArrayList<ProductModel> productModelArrayList = new ArrayList<>();
-                if (snapshot.exists()) {
-                    for (DataSnapshot product : snapshot.getChildren()) {
-                        ProductModel productItem = product.getValue(ProductModel.class);
-                        if (productItem != null) {
-                            productModelArrayList.add(productItem);
-                        }
-                    }
-                    localizedProductMutableLivedata.setValue(Resource.success(productModelArrayList));
-                } else {
-                    localizedProductMutableLivedata.setValue(Resource.success(null));
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                localizedProductMutableLivedata.postValue(Resource.error(error.getMessage(), null));
-            }
-        });
+        List<ProductModel> products = LocalAssetLoader.loadList(
+                context, "sample_products_hi.json",
+                LocalAssetLoader.listTypeOf(ProductModel.class));
+        if (products.isEmpty()) {
+            localizedProductMutableLivedata.setValue(Resource.success(null));
+        } else {
+            localizedProductMutableLivedata.setValue(Resource.success(products));
+        }
     }
 
     /**
@@ -356,29 +327,14 @@ public class AgroViewModel extends ViewModel {
     public LiveData<Resource<List<VehicleModel>>> observeTransportResourceLiveData = transportResourceMutableLiveData;
 
     public void getVehicleModelLivedata() {
-        databaseReference = FirebaseDatabase.getInstance().getReference("vehicle");
-        databaseReference.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                ArrayList<VehicleModel> vehicleModelArrayList = new ArrayList<>();
-                if (snapshot.exists()) {
-                    for (DataSnapshot product : snapshot.getChildren()) {
-                        VehicleModel vehicleModel = product.getValue(VehicleModel.class);
-                        if (vehicleModel != null) {
-                            vehicleModelArrayList.add(vehicleModel);
-                        }
-                    }
-                    transportResourceMutableLiveData.setValue(Resource.success(vehicleModelArrayList));
-                } else {
-                    transportResourceMutableLiveData.setValue(Resource.success(null));
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                transportResourceMutableLiveData.postValue(Resource.error(error.getMessage(), null));
-            }
-        });
+        List<VehicleModel> vehicles = LocalAssetLoader.loadList(
+                context, "sample_vehicles.json",
+                LocalAssetLoader.listTypeOf(VehicleModel.class));
+        if (vehicles.isEmpty()) {
+            transportResourceMutableLiveData.setValue(Resource.success(null));
+        } else {
+            transportResourceMutableLiveData.setValue(Resource.success(vehicles));
+        }
     }
 
     /**
