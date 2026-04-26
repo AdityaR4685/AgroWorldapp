@@ -102,8 +102,8 @@ public class PaymentDetailsActivity extends AppCompatActivity implements Payment
             options.put("amount", amount);
             options.put("payment_capture", 1);
             JSONObject preFill = new JSONObject();
-            preFill.put("email", user.getEmail());
-            preFill.put("contact", user.getPhoneNumber());
+            preFill.put("email", Constants.safeUserEmail(this, user));
+            preFill.put("contact", Constants.safeUserPhone(user));
             options.put("prefill", preFill);
             checkout.open(activity, options);
         } catch (Exception e) {
@@ -168,7 +168,7 @@ public class PaymentDetailsActivity extends AppCompatActivity implements Payment
                         "true",
                         paymentData.getPaymentId() + "-" + product
                 );
-                viewModel.uploadTransaction(paymentModel, Constants.plainStringEmail(user.getEmail()));
+                viewModel.uploadTransaction(paymentModel, Constants.plainStringEmail(Constants.safeUserEmail(this, user)));
             }
         } else {
             binding.tvPaymentStatus.setText(getString(R.string.payment_failed));
@@ -178,7 +178,7 @@ public class PaymentDetailsActivity extends AppCompatActivity implements Payment
 
     public void showAlertMessageWithStatus(PaymentData paymentData) {
         if (paymentData.getPaymentId() != null) {
-            viewModel.deleteCartData(Constants.plainStringEmail(user.getEmail()));
+            viewModel.deleteCartData(Constants.plainStringEmail(Constants.safeUserEmail(this, user)));
             alertDialogBuilder.setMessage(
                     "Payment Success"
                             + "\nPayment ID: " + paymentData.getPaymentId()

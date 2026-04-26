@@ -64,10 +64,11 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private void addItemToCart(ProductModel productModel) {
         DatabaseReference database;
+        String emailKey = Constants.plainStringEmail(Constants.safeUserEmail(this, user));
         if (Constants.selectedLanguage(this))
-            database = FirebaseDatabase.getInstance().getReference(Constants.plainStringEmail(Objects.requireNonNull(user.getEmail())) + "-LocalizedCartItems");
+            database = FirebaseDatabase.getInstance().getReference(emailKey + "-LocalizedCartItems");
         else
-            database = FirebaseDatabase.getInstance().getReference(Constants.plainStringEmail(Objects.requireNonNull(user.getEmail())) + "-CartItems");
+            database = FirebaseDatabase.getInstance().getReference(emailKey + "-CartItems");
 
         database.child(productModel.getTitle()).setValue(productModel).addOnSuccessListener(unused -> {
             Constants.showToast(ProductDetailActivity.this, "Item added to cart");

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
@@ -15,14 +16,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 
 import com.bumptech.glide.Glide;
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.project.agroworldapp.BuildConfig;
 import com.project.agroworldapp.R;
 import com.project.agroworldapp.db.PreferenceHelper;
-import com.project.agroworldapp.ui.activity.SignInActivity;
 import com.project.agroworldapp.ui.activity.DashboardActivity;
 import com.project.agroworldapp.ui.activity.UserProfileActivity;
 
@@ -93,18 +91,41 @@ public class Constants {
     }
 
     public static void logoutAlertMessage(Activity context, FirebaseAuth auth) {
-        new AlertDialog.Builder(context).setTitle(context.getString(R.string.logout)).setIcon(R.drawable.app_icon4).setMessage(context.getString(R.string.logout_alert_message)).setCancelable(true).setNegativeButton(android.R.string.cancel, (dialog, which) -> {
-            dialog.dismiss();
-        }).setPositiveButton(android.R.string.yes, (arg0, arg1) -> {
+        new AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.logout))
+                .setIcon(R.drawable.app_icon4)
+                .setMessage(context.getString(R.string.logout_alert_message))
+                .setCancelable(true)
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
+                .setPositiveButton(android.R.string.yes, (arg0, arg1) -> {
+                    Intent intent = new Intent(context, DashboardActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                    context.finish();
+                }).create().show();
+    }
 
-            auth.signOut();
-            GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).requestIdToken(context.getString(R.string.default_web_client_id)).requestEmail().build();
-            GoogleSignIn.getClient(context, gso).revokeAccess();
-            Intent intent = new Intent(context, SignInActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivityForResult(intent, Constants.LOGOUT_REQUEST_CODE);
-            context.finish();
-        }).create().show();
+    @SuppressWarnings("HardwareIds")
+    public static String getGuestEmail(Context context) {
+        String id = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        if (id == null || id.isEmpty()) {
+            id = "guest";
+        }
+        return "guest" + id + "@local";
+    }
+
+    public static String safeUserEmail(Context context, FirebaseUser user) {
+        if (user != null && user.getEmail() != null && !user.getEmail().isEmpty()) {
+            return user.getEmail();
+        }
+        return getGuestEmail(context);
+    }
+
+    public static String safeUserPhone(FirebaseUser user) {
+        if (user != null && user.getPhoneNumber() != null) {
+            return user.getPhoneNumber();
+        }
+        return "";
     }
 
     public static String plainStringEmail(String email) {

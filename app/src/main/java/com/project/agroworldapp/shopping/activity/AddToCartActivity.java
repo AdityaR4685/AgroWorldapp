@@ -114,10 +114,11 @@ public class AddToCartActivity extends AppCompatActivity implements ItemCartActi
 
     private void getProductListFromFirebase() {
         progressBar.showProgressBar();
+        String emailKey = Constants.plainStringEmail(Constants.safeUserEmail(this, user));
         if (selectedLanguage)
-            databaseReference = FirebaseDatabase.getInstance().getReference(Constants.plainStringEmail(Objects.requireNonNull(user.getEmail())) + "-LocalizedCartItems");
+            databaseReference = FirebaseDatabase.getInstance().getReference(emailKey + "-LocalizedCartItems");
         else
-            databaseReference = FirebaseDatabase.getInstance().getReference(Constants.plainStringEmail(Objects.requireNonNull(user.getEmail())) + "-CartItems");
+            databaseReference = FirebaseDatabase.getInstance().getReference(emailKey + "-CartItems");
         databaseReference.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {

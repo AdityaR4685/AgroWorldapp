@@ -6,6 +6,7 @@ import android.os.Handler;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import com.project.agroworldapp.R;
 import com.project.agroworldapp.db.PreferenceHelper;
@@ -16,6 +17,7 @@ public class SplashScreen extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         super.onCreate(savedInstanceState);
         preferenceHelper = PreferenceHelper.getInstance(this);
         boolean isHindi = preferenceHelper.getData(Constants.HINDI_KEY);

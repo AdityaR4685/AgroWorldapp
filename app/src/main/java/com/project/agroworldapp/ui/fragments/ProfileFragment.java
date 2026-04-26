@@ -184,12 +184,18 @@ public class ProfileFragment extends Fragment implements OnItemClickListener {
     private void updateUI(FirebaseUser user) {
         dataBinding.uploadProgressBarProfile.setVisibility(View.GONE);
         if (user != null) {
-            dataBinding.tvProfileUserName.setText(user.getDisplayName());
-            dataBinding.tvProfileUserEmail.setText(user.getEmail());
-        }
-        if (user.getPhotoUrl() != null) {
-            Constants.bindImage(dataBinding.userImageUserFrag, String.valueOf(user.getPhotoUrl()), dataBinding.userImageUserFrag);
+            String name = user.getDisplayName();
+            String email = user.getEmail();
+            dataBinding.tvProfileUserName.setText(name != null ? name : getString(R.string.app_name));
+            dataBinding.tvProfileUserEmail.setText(email != null ? email : "");
+            if (user.getPhotoUrl() != null) {
+                Constants.bindImage(dataBinding.userImageUserFrag, String.valueOf(user.getPhotoUrl()), dataBinding.userImageUserFrag);
+            } else {
+                dataBinding.userImageUserFrag.setImageResource(R.drawable.app_icon4);
+            }
         } else {
+            dataBinding.tvProfileUserName.setText(getString(R.string.app_name));
+            dataBinding.tvProfileUserEmail.setText("");
             dataBinding.userImageUserFrag.setImageResource(R.drawable.app_icon4);
         }
     }

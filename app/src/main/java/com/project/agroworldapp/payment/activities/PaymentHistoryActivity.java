@@ -46,7 +46,7 @@ public class PaymentHistoryActivity extends AppCompatActivity {
         initializeAgroWorldViewModel();
         if (Permissions.checkConnection(this)) {
             binding.tvNoDataFoundErr.setVisibility(View.GONE);
-            getTransactionHistoryList(Constants.plainStringEmail(Objects.requireNonNull(user.getEmail())));
+            getTransactionHistoryList(Constants.plainStringEmail(Constants.safeUserEmail(this, user)));
         } else {
             binding.recyclerView.setVisibility(View.GONE);
             binding.shimmer.setVisibility(View.GONE);
