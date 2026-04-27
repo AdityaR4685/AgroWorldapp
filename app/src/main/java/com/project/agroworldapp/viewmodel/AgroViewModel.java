@@ -276,7 +276,7 @@ public class AgroViewModel extends ViewModel {
     }
 
     private void fetchProductsInto(MutableLiveData<Resource<List<ProductModel>>> sink, boolean localized) {
-        dummyJsonApi.getProducts(50).enqueue(new Callback<DummyProductsResponse>() {
+        dummyJsonApi.getProductsByCategory("groceries").enqueue(new Callback<DummyProductsResponse>() {
             @Override
             public void onResponse(@NonNull Call<DummyProductsResponse> call, @NonNull Response<DummyProductsResponse> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().getProducts() != null) {
