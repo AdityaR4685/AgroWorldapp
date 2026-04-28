@@ -33,13 +33,27 @@ import com.project.agroworldapp.viewmodel.AgroViewModel;
 import com.project.agroworldapp.viewmodel.AgroWorldViewModelFactory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
 
 public class ShoppingFragment extends Fragment implements OnProductListener {
+    private static final List<String> FRUIT_KEYWORDS = Arrays.asList(
+            "apple", "banana", "kiwi", "lemon", "orange", "mango", "strawberr",
+            "pomegranate", "grape", "pear", "peach", "watermelon", "papaya", "cherr", "pineapple", "fruit");
+    private static final List<String> VEGGIE_KEYWORDS = Arrays.asList(
+            "tomato", "potato", "onion", "carrot", "broccoli", "cabbage", "cucumber",
+            "eggplant", "spinach", "pepper", "chili", "garlic", "ginger", "lettuce", "vegetable");
+    private static final List<String> DAIRY_KEYWORDS = Arrays.asList(
+            "milk", "cheese", "yogurt", "yoghurt", "butter", "cream", "egg", "honey");
+    private static final List<String> GRAIN_KEYWORDS = Arrays.asList(
+            "rice", "wheat", "oat", "bread", "flour", "corn", "barley", "lentil", "bean", "chickpea", "pulse", "grain");
+
     private final ArrayList<ProductModel> productModelArrayList = new ArrayList<>();
+    private final ArrayList<ProductModel> visibleProductList = new ArrayList<>();
+    private String activeCategory = "all";
     private PreferenceHelper preferenceHelper;
     private FragmentShoppingBinding binding;
     private ProductAdapter productAdapter;
@@ -128,6 +142,72 @@ public class ShoppingFragment extends Fragment implements OnProductListener {
         binding.ivHistoy.setOnClickListener(v -> {
             startActivityForResult(new Intent(getContext(), PaymentHistoryActivity.class), Constants.REQUEST_CODE);
         });
+
+        binding.categoryChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.chipFruits) {
+                activeCategory = "fruits";
+            } else if (checkedId == R.id.chipVegetables) {
+                activeCategory = "vegetables";
+            } else if (checkedId == R.id.chipDairy) {
+                activeCategory = "dairy";
+            } else if (checkedId == R.id.chipGrains) {
+                activeCategory = "grains";
+            } else if (checkedId == R.id.chipOther) {
+                activeCategory = "other";
+            } else {
+                activeCategory = "all";
+            }
+            applyCategoryFilter();
+        });
+    }
+
+    private boolean matchesAny(String title, List<String> keywords) {
+        for (String k : keywords) {
+            if (title.contains(k)) return true;
+        }
+        return false;
+    }
+
+    private boolean productMatchesCategory(ProductModel p, String category) {
+        String t = p.getTitle() == null ? "" : p.getTitle().toLowerCase();
+        switch (category) {
+            case "fruits":
+                return matchesAny(t, FRUIT_KEYWORDS);
+            case "vegetables":
+                return matchesAny(t, VEGGIE_KEYWORDS);
+            case "dairy":
+                return matchesAny(t, DAIRY_KEYWORDS);
+            case "grains":
+                return matchesAny(t, GRAIN_KEYWORDS);
+            case "other":
+                return !matchesAny(t, FRUIT_KEYWORDS)
+                        && !matchesAny(t, VEGGIE_KEYWORDS)
+                        && !matchesAny(t, DAIRY_KEYWORDS)
+                        && !matchesAny(t, GRAIN_KEYWORDS);
+            case "all":
+            default:
+                return true;
+        }
+    }
+
+    private void applyCategoryFilter() {
+        visibleProductList.clear();
+        for (ProductModel p : productModelArrayList) {
+            if (productMatchesCategory(p, activeCategory)) {
+                visibleProductList.add(p);
+            }
+        }
+        if (productAdapter != null) {
+            productAdapter.searchInProductList(new ArrayList<>(visibleProductList));
+        }
+        if (visibleProductList.isEmpty()) {
+            binding.recyclerView.setVisibility(View.GONE);
+            binding.tvNoDataFoundErr.setVisibility(View.VISIBLE);
+            binding.tvNoDataFoundErr.setText(getString(R.string.no_data_found));
+        } else {
+            binding.recyclerView.setVisibility(View.VISIBLE);
+            binding.tvNoDataFoundErr.setVisibility(View.GONE);
+        }
     }
 
     private void initializeAgroWorldViewModel() {
@@ -167,6 +247,7 @@ public class ShoppingFragment extends Fragment implements OnProductListener {
                         binding.shimmer.setVisibility(View.GONE);
                         binding.recyclerView.setVisibility(View.VISIBLE);
                         setRecyclerView();
+                        applyCategoryFilter();
                     } else {
                         binding.shimmer.stopShimmer();
                         binding.shimmer.setVisibility(View.GONE);
@@ -180,7 +261,9 @@ public class ShoppingFragment extends Fragment implements OnProductListener {
     }
 
     private void setRecyclerView() {
-        productAdapter = new ProductAdapter(productModelArrayList, ShoppingFragment.this, 1);
+        visibleProductList.clear();
+        visibleProductList.addAll(productModelArrayList);
+        productAdapter = new ProductAdapter(visibleProductList, ShoppingFragment.this, 1);
         binding.recyclerView.setAdapter(productAdapter);
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerView.setHasFixedSize(true);
@@ -189,8 +272,10 @@ public class ShoppingFragment extends Fragment implements OnProductListener {
     private void searchProduct(String query) {
         ArrayList<ProductModel> searchProductList = new ArrayList<ProductModel>();
         for (int i = 0; i < productModelArrayList.size(); i++) {
-            if (productModelArrayList.get(i).getTitle().toLowerCase().contains(query.toLowerCase())) {
-                searchProductList.add(productModelArrayList.get(i));
+            ProductModel p = productModelArrayList.get(i);
+            if (p.getTitle().toLowerCase().contains(query.toLowerCase())
+                    && productMatchesCategory(p, activeCategory)) {
+                searchProductList.add(p);
             }
         }
         if (searchProductList.isEmpty()) {
