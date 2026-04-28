@@ -283,6 +283,7 @@ public class AgroViewModel extends ViewModel {
                     List<ProductModel> products = new ArrayList<>();
                     for (DummyProduct dp : response.body().getProducts()) {
                         if (dp == null || dp.getTitle() == null) continue;
+                        if (dp.getTitle().toLowerCase().contains("beef")) continue;
                         String title = localized ? translateTitle(dp.getTitle()) : dp.getTitle();
                         String description = dp.getDescription() != null ? dp.getDescription() : "";
                         double inrPrice = Math.round(dp.getPrice() * 83.0);
